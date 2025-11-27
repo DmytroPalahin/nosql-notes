@@ -211,6 +211,19 @@ Cela affiche un document aléatoire de la collection pour comprendre sa structur
 
    ```javascript
    db.films.distinct("genre")
+    [
+    'Action',          'Adventure',
+    'Aventure',        'Comedy',
+    'Comédie',         'Crime',
+    'Drama',           'Drame',
+    'Fantastique',     'Fantasy',
+    'Guerre',          'Histoire',
+    'Horreur',         'Musique',
+    'Mystery',         'Mystère',
+    'Romance',         'Science Fiction',
+    'Science-Fiction', 'Thriller',
+    'War',             'Western'
+    ]
    ```
 
 ---
