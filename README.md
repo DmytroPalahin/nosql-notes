@@ -22,6 +22,34 @@ Système de gestion de base de données orienté documents avec schéma flexible
 - Import de données (sample datasets)
 - Requêtes avancées et opérations CRUD
 
+### 🔄 [Réplication MongoDB - Replica Set](replication-mongodb.md)
+
+Guide complet sur la réplication dans MongoDB pour la haute disponibilité.
+
+- Concepts de réplication et tolérance aux pannes
+- Installation d'un Replica Set avec Docker
+- Configuration et gestion des nœuds
+- Failover automatique et élection de leader
+- Questions & Réponses (46 questions couvrant tous les aspects)
+
+<!-- ### 🛋️ [CouchDB - Base documentaire](couchdb.md)
+
+Base de données NoSQL orientée documents avec API HTTP/REST native.
+
+- Installation et configuration avec Docker
+- Interface web Fauxton
+- Requêtes via API REST
+- Vues MapReduce et Mango queries
+
+### 🔷 [Cassandra - Base orientée colonnes](cassandra.md)
+
+Base de données distribuée hautement scalable, conçue pour gérer de grandes quantités de données.
+
+- Déploiement avec Docker Compose
+- Modélisation orientée requêtes
+- CQL (Cassandra Query Language)
+- Réplication et consistance -->
+
 ## 🚀 Démarrage rapide
 
 Chaque fichier contient les instructions complètes pour :
@@ -35,3 +63,6 @@ Chaque fichier contient les instructions complètes pour :
 - **Docker** & **Docker Compose** pour l'orchestration
 - **Redis** - Cache & base clé/valeur
 - **MongoDB** - Base documentaire NoSQL
+- **MongoDB Replica Set** - Réplication et haute disponibilité
+<!-- - **CouchDB** - Base documentaire avec API REST
+- **Cassandra** - Base orientée colonnes pour Big Data -->
