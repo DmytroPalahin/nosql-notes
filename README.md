@@ -6,7 +6,7 @@ Ce dépôt contient des notes et travaux pratiques sur les bases de données NoS
 
 ## 📚 Contenu
 
-### 🔴 [Redis - Base clé/valeur](redis.md)
+### 🔴 [Redis](redis.md)
 
 Base de données en mémoire ultra-rapide, idéale pour le cache et les données en temps réel.
 
@@ -14,7 +14,7 @@ Base de données en mémoire ultra-rapide, idéale pour le cache et les données
 - Structures de données (listes, sets, hashes, sorted sets)
 - Pub/Sub et cas d'usage pratiques
 
-### 🍃 [MongoDB - Base documentaire](mongodb.md)
+### 🍃 [MongoDB](mongodb.md)
 
 Système de gestion de base de données orienté documents avec schéma flexible.
 
@@ -22,7 +22,16 @@ Système de gestion de base de données orienté documents avec schéma flexible
 - Import de données (sample datasets)
 - Requêtes avancées et opérations CRUD
 
-### 🔄 [Réplication MongoDB - Replica Set](replication-mongodb.md)
+### 🗺️ [MapReduce MongoDB](map-reduce-mongodb.md)
+
+Guide pratique sur l'utilisation de MapReduce dans MongoDB pour l'analyse de données.
+
+- 15 exercices complets (comptage, statistiques, agrégations)
+- Utilisation de Map, Reduce et Finalize
+- Cas d'usage analytiques avancés
+- Manipulation de tableaux et structures complexes
+
+### 🔄 [Réplication MongoDB](replication-mongodb.md)
 
 Guide complet sur la réplication dans MongoDB pour la haute disponibilité.
 
@@ -32,7 +41,7 @@ Guide complet sur la réplication dans MongoDB pour la haute disponibilité.
 - Failover automatique et élection de leader
 - Questions & Réponses (46 questions couvrant tous les aspects)
 
-<!-- ### 🛋️ [CouchDB - Base documentaire](couchdb.md)
+### 🛋️ [CouchDB](couchdb.md)
 
 Base de données NoSQL orientée documents avec API HTTP/REST native.
 
@@ -41,7 +50,7 @@ Base de données NoSQL orientée documents avec API HTTP/REST native.
 - Requêtes via API REST
 - Vues MapReduce et Mango queries
 
-### 🔷 [Cassandra - Base orientée colonnes](cassandra.md)
+<!-- ### 🔷 [Cassandra](cassandra.md)
 
 Base de données distribuée hautement scalable, conçue pour gérer de grandes quantités de données.
 
@@ -64,5 +73,5 @@ Chaque fichier contient les instructions complètes pour :
 - **Redis** - Cache & base clé/valeur
 - **MongoDB** - Base documentaire NoSQL
 - **MongoDB Replica Set** - Réplication et haute disponibilité
-<!-- - **CouchDB** - Base documentaire avec API REST
-- **Cassandra** - Base orientée colonnes pour Big Data -->
+- **CouchDB** - Base documentaire avec API REST
+<!-- - **Cassandra** - Base orientée colonnes pour Big Data -->
