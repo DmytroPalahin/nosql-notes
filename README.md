@@ -41,6 +41,17 @@ Guide complet sur la réplication dans MongoDB pour la haute disponibilité.
 - Failover automatique et élection de leader
 - Questions & Réponses (46 questions couvrant tous les aspects)
 
+### 🧩 [Partitionnement MongoDB](partitionnement-mongodb.md)
+
+Guide complet sur le sharding dans MongoDB pour la scalabilité horizontale.
+
+- Concepts du sharding et architecture distribuée
+- Configuration d'un cluster MongoDB shardé avec Docker
+- Shard keys et stratégies de partitionnement
+- Chunks, splitting et balancer automatique
+- Optimisation des requêtes sur cluster shardé
+- Questions & Réponses (25 questions sur tous les aspects du sharding)
+
 ### 🛋️ [CouchDB](couchdb.md)
 
 Base de données NoSQL orientée documents avec API HTTP/REST native.
