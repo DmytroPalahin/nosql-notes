@@ -257,7 +257,182 @@ Cette vue analyse la propagation de l'influence dans le réseau.
 
 ---
 
-## 5. Synthèse
+## 5. Aux origines du MapReduce : Exercice "Matrice Web / PageRank"
+
+### 5.1 Introduction
+
+Cette partie répond à l'énoncé suivant :
+
+1. Proposer un modèle (documents) pour représenter une matrice $\mathbf{M}(\mathbf{M}\text{ de } \mathbb{R}^{N \times N})$ de liens entre pages.
+2. Définir un traitement MapReduce qui calcule la norme (L2) de chaque ligne $\mathbf{\|}V_{i}\| = \sqrt{\sum_{j=1}^{N} M_{ij}^2}$.
+3. Définir un traitement MapReduce pour calculer le produit matrice-vecteur $\langle \phi_i = \mathbf{M} \cdot \mathbf{W} \rangle$, avec $\mathbf{W}=(w_1, \ldots, w_N)$ un vecteur dérivant la somme.
+
+---
+
+### 5.2 Modèle de données pour représenter la matrice $\mathbf{(M)}$
+
+#### Option A — "Liste d'adjacence" (recommandée, sparse-friendly)
+
+Chaque document représente une page $\mathbf{(P_i)}$ (une ligne $\mathbf{(i)}$ de la matrice), et stocke uniquement les liens sortants :
+
+```json
+{
+  "_id": "P1",
+  "type": "page",
+  "out": [
+    { "to": "P2", "w": 0.5 },
+    { "to": "P4", "w": 0.8 }
+  ]
+}
+```
+
+- Avec $\mathbf{M}_{1,2}=0.5$, $\mathbf{M}_{1,4}=0.8$, et les autres $\mathbf{M}_{1,j}=0$
+- Très adapté aux graphes web (matrices creuses)
+
+#### Option B — "Entrées non nulles" (triplets)
+
+Chaque document représente une entrée non nulle $(i, j, \mathbf{M}_{ij})$ :
+
+```json
+{
+  "_id": "P1_P2",
+  "type": "edge",
+  "from": "P1",
+  "to": "P2",
+  "w": 0.5
+}
+```
+
+---
+
+### 5.3 Calcul de la norme de chaque ligne (norme L2)
+
+**Objectif** : Pour chaque page $\mathbf{(P_i)}$, calculer :
+$$\|V_i\| = \sqrt{\sum_{j=1}^{N} M_{ij}^2}$$
+
+#### 5.3.1 Idée MapReduce
+
+- **Map** : pour chaque lien sortant $(i \to j)$ de poids $(w)$, émettre $(w^2)$ sous la clé $(i)$
+- **Reduce** : on somme les $(w^2)$ pour obtenir $(\sum_j M_{ij}^2)$
+- **Puis** : on applique la racine $(\sqrt{\cdot})$ (souvent côté client, car toutes les plateformes ne supportent pas un "finalize")
+
+#### 5.3.2 Exemple style CouchDB View
+
+**Remarque** : CouchDB n'a pas de fonction `finalize` comme MongoDB MapReduce. On renvoie donc la somme des carrés, puis on fait la racine côté client.
+
+##### 5.3.2.1 Map
+
+```javascript
+function (doc) {
+  if (doc.type === "page" && doc.out && doc.out.length) {
+    doc.out.forEach(function (e) {
+      emit(doc._id, e.w * e.w);
+    });
+  } else if (doc.type === "page") {
+    // page sans liens sortants → norme = 0
+    emit(doc._id, 0);
+  }
+}
+```
+
+##### 5.3.2.2 Reduce
+
+```javascript
+function (keys, values, rereduce) {
+  return sum(values);
+}
+```
+
+#### 5.3.3 Interprétation du résultat
+
+- La vue renvoie pour chaque page $P_i$ une valeur :
+  - `value = ∑ w^2`
+- La norme est :
+  - `||V_i|| = sqrt(value)`
+
+---
+
+### 5.4 Produit matrice-vecteur : $(\phi_i = \mathbf{M} \cdot W)$
+
+On veut :
+$$\phi_i = \sum_{j=1}^{N} M_{ij} \cdot w_j$$
+
+où $(w_j)$ est la composante $(j)$ du vecteur $(W)$.
+
+#### 5.4.1 Idée MapReduce (logique)
+
+- **Map** : pour chaque lien $(i \to j)$ de poids $(\mathbf{M}_{ij})$, calculer la contribution $(\mathbf{M}_{ij} \cdot w_j)$, et émettre sous la clé $(i)$
+- **Reduce** : on somme toutes les contributions pour obtenir $(\phi_i)$
+
+#### 5.4.2 Version générique MapReduce (Hadoop / Spark / MongoDB MR)
+
+Ici on suppose vraiment que $W$ est accessible en RAM (variable globale / distributed cache).
+
+#### 5.4.2.1 Map
+
+```javascript
+// W est supposé accessible globalement : W["P2"] = w2, etc.
+function map() {
+  if (this.type === "page" && this.out) {
+    var i = this._id;
+    this.out.forEach(function (e) {
+      var j = e.to;
+      var wij = e.w;
+      var wj = W[j] || 0;  // composante (j) du vecteur (W)
+      emit(i, wij * wj);
+    });
+  }
+}
+```
+
+#### 5.4.2.2 Reduce
+
+```javascript
+function reduce(key, values) {
+  return Array.sum(values);
+}
+```
+
+#### 5.4.3 Résultat
+
+- La collection/résultat contient $(\phi_i)$ pour chaque page $(P_i)$.
+
+#### 5.4.4 Exemple MongoDB MapReduce (si vous étiez sur MongoDB)
+
+```javascript
+var W = { "P1": 0.1, "P2": 0.7, "P3": 0.0, "P4": 0.2 };
+
+var map = function () {
+  if (this.type === "page" && this.out) {
+    var i = this._id;
+    this.out.forEach(function (e) {
+      emit(i, e.w * (W[e.to] || 0));
+    });
+  }
+};
+
+var reduce = function (key, values) {
+  return Array.sum(values);
+};
+
+db.pages.mapReduce(map, reduce, { out: "phi", scope: { W: W } });
+db.phi.find();
+```
+
+---
+
+### 5.5 Remarque importante : "CouchDB vs MapReduce théorique"
+
+- Dans **CouchDB**, une view (map/reduce) n'a pas accès à une variable externe dynamique $W$ stockée "ailleurs" (pas de distributed cache standard comme Hadoop).
+- Donc, pour faire $(M \cdot W)$ "comme dans l'énoncé", on a typiquement :
+
+  1. soit un moteur MapReduce type Hadoop/Spark,
+  2. soit MongoDB mapReduce avec scope (ou un mécanisme équivalent),
+  3. soit pré-intégrer $w$ dans le code (possible seulement si $W$ est fixe), ou on fait le produit côté application.
+
+---
+
+## 6. Synthèse
 
 Ce travail pratique a permis d'explorer les fonctionnalités principales de CouchDB, depuis l'installation via Docker jusqu'aux requêtes MapReduce avancées.
 
